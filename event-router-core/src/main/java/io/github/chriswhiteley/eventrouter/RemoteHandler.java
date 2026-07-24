@@ -12,6 +12,8 @@ public interface  RemoteHandler extends Handler {
     static boolean domainsInSameBranch(String domainA, String domainB) {
         if (domainA == null || domainA.isBlank()) return false;
         if (domainB == null || domainB.isBlank()) return false;
-        return domainA.startsWith(domainB) || domainB.startsWith(domainA);
+        return domainA.equals(domainB)
+                || domainA.startsWith(domainB + ".")
+                || domainB.startsWith(domainA + ".");
     }
 }

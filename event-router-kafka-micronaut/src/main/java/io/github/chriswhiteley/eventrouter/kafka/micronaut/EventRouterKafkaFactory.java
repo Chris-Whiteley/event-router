@@ -7,10 +7,10 @@ import io.github.chriswhiteley.eventrouter.kafka.EventProducer;
 import io.github.chriswhiteley.eventrouter.kafka.register.EventsHandledByServiceConsumer;
 import io.github.chriswhiteley.eventrouter.kafka.register.EventsHandledByServiceProducer;
 import io.github.chriswhiteley.eventrouter.global.register.data.EventsHandledByService;
+import io.github.chriswhiteley.eventrouter.micronaut.EventRouterServiceConfiguration;
 import io.github.chriswhiteley.messaging.ClosableConsumer;
 import io.github.chriswhiteley.messaging.Producer;
 import io.micronaut.context.annotation.Factory;
-import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 
 import java.util.Properties;
@@ -29,8 +29,11 @@ public class EventRouterKafkaFactory {
     }
 
     @Singleton
-    ClosableConsumer<EventsHandledByService> eventsHandledByServiceConsumer(Properties kafkaProperties, @Named("serviceId") String serviceId) {
-        return new EventsHandledByServiceConsumer(kafkaProperties, serviceId);
+    ClosableConsumer<EventsHandledByService> eventsHandledByServiceConsumer(
+            Properties kafkaProperties,
+            EventRouterServiceConfiguration serviceConfiguration
+    ) {
+        return new EventsHandledByServiceConsumer(kafkaProperties, serviceConfiguration.getId());
     }
 
     @Singleton
@@ -39,7 +42,10 @@ public class EventRouterKafkaFactory {
     }
 
     @Singleton
-    ClosableConsumer<NamedEvent> remoteServiceEventConsumer(Properties kafkaProperties, @Named("serviceId") String serviceId) {
-        return new EventConsumer(kafkaProperties, serviceId);
+    ClosableConsumer<NamedEvent> remoteServiceEventConsumer(
+            Properties kafkaProperties,
+            EventRouterServiceConfiguration serviceConfiguration
+    ) {
+        return new EventConsumer(kafkaProperties, serviceConfiguration.getId());
     }
 }

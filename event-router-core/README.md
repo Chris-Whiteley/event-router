@@ -168,6 +168,18 @@ Domains form a **hierarchical tree**.
 
 Event routing is allowed when the sender and receiver are in the **same domain branch**.
 
+Domain labels are ordered from the broadest scope on the left to the most
+specific scope on the right. For example:
+
+```
+commerce
+commerce.uk
+commerce.uk.london
+```
+
+`commerce` is the parent of both `commerce.uk` and `commerce.us`.
+`commerce.uk.london` is a child of `commerce.uk`.
+
 #### Allowed routing
 
 * Same domain
@@ -258,6 +270,3 @@ to the application.
 ⚠️ Early-stage / pre-release
 
 APIs may change until a stable release is published.
-
-
-    

@@ -107,6 +107,23 @@ No manual bootstrap code is required.
 
 ---
 
+## Configuration
+
+Each application supplies its own unique service ID and hierarchical domain:
+
+```yaml
+event-router:
+  service:
+    id: orders-service
+    domain: commerce.uk
+```
+
+The integration provides an in-memory remote-handler registration store by
+default. Applications can replace it with their own
+`RemoteServiceHandledEventsStore` bean when registrations must survive restarts.
+
+---
+
 ## Typical Usage
 
 You do **not** interact with this module directly.

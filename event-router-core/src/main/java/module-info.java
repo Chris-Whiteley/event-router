@@ -14,4 +14,5 @@ module io.github.chriswhiteley.eventrouter.core {
     exports io.github.chriswhiteley.eventrouter.global;
     exports io.github.chriswhiteley.eventrouter.global.register;
     exports io.github.chriswhiteley.eventrouter.global.register.data;
+    exports io.github.chriswhiteley.eventrouter.global.register.persistence;
 }

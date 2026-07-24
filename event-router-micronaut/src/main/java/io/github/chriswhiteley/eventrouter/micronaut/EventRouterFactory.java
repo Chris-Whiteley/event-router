@@ -7,11 +7,12 @@ import io.github.chriswhiteley.eventrouter.global.GlobalEventsProducer;
 import io.github.chriswhiteley.eventrouter.global.register.HandledProducer;
 import io.github.chriswhiteley.eventrouter.global.register.HandlersRegistrar;
 import io.github.chriswhiteley.eventrouter.global.register.data.EventsHandledByService;
+import io.github.chriswhiteley.eventrouter.global.register.persistence.InMemoryRemoteServiceHandledEventsStore;
 import io.github.chriswhiteley.eventrouter.global.register.persistence.RemoteServiceHandledEventsStore;
 import io.github.chriswhiteley.messaging.ClosableConsumer;
 import io.github.chriswhiteley.messaging.Producer;
 import io.micronaut.context.annotation.Factory;
-import jakarta.inject.Named;
+import io.micronaut.context.annotation.Requires;
 import jakarta.inject.Singleton;
 
 @Factory
@@ -52,13 +53,23 @@ public class EventRouterFactory {
     }
 
     @Singleton
+    @Requires(missingBeans = RemoteServiceHandledEventsStore.class)
+    RemoteServiceHandledEventsStore remoteServiceHandledEventsStore() {
+        return new InMemoryRemoteServiceHandledEventsStore();
+    }
+
+    @Singleton
     HandledProducer handledProducer(
             Producer<EventsHandledByService> producer,
             EventHandlers eventHandlers,
-            @Named("serviceId") String serviceId,
-            @Named("serviceSiteName") String serviceSiteName
+            EventRouterServiceConfiguration serviceConfiguration
     ) {
-        return new HandledProducer(producer, eventHandlers, serviceId, serviceSiteName);
+        return new HandledProducer(
+                producer,
+                eventHandlers,
+                serviceConfiguration.getId(),
+                serviceConfiguration.getDomain()
+        );
     }
 
     @Singleton
@@ -66,16 +77,15 @@ public class EventRouterFactory {
             EventHandlers eventHandlers,
             ClosableConsumer<EventsHandledByService> consumer,
             RemoteServiceHandledEventsStore handledEventsStore,
-            @Named("serviceId") String serviceId,
-            @Named("serviceSiteName") String serviceSiteName,
+            EventRouterServiceConfiguration serviceConfiguration,
             GlobalEventPublisher globalEventPublisher
     ) {
         return new HandlersRegistrar(
                 eventHandlers,
                 consumer,
                 handledEventsStore,
-                serviceId,
-                serviceSiteName,
+                serviceConfiguration.getId(),
+                serviceConfiguration.getDomain(),
                 globalEventPublisher
         );
     }
