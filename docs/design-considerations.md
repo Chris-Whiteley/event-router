@@ -83,3 +83,11 @@ A hybrid approach may provide the best balance:
 - Monitor lag, throughput, and handler execution time
 - Optimise only when real bottlenecks appear
 
+---
+
+## Remote Handler Discovery
+
+Startup order, registration replay, stale services, and service removal affect
+whether remote routing information is complete and current. These behaviours and
+the candidate compacted-topic design are covered in
+[Remote Handler Discovery and Lifecycle](handler-discovery-lifecycle.md).

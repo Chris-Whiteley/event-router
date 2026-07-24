@@ -81,10 +81,10 @@ Feedback and design discussion are welcome.
 
 - [Architecture Overview](docs/architecture.md)
 - [Design Considerations](docs/design-considerations.md)
+- [Remote Handler Discovery and Lifecycle](docs/handler-discovery-lifecycle.md)
 - [Comparison with Other Solutions](docs/architecture.md)
 
 ---
 
 ## License
 Licensed under the Apache License, Version 2.0.
-
