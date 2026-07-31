@@ -32,9 +32,9 @@ public class Startup {
 
         log.info("EventRouter initialized successfully.");
 
-        NamedEvent startedEVent = new NamedEvent("eventRouterStarted");
-        eventDispatcher.dispatchEvent(startedEVent);
+        NamedEvent startedEvent = new NamedEvent("onStartup");
+        eventDispatcher.dispatchEvent(startedEvent);
 
-        log.info("Dispatched event: {}", startedEVent.getName());
+        log.info("Dispatched event: {}", startedEvent.getName());
     }
 }
