@@ -270,3 +270,35 @@ to the application.
 ⚠️ Early-stage / pre-release
 
 APIs may change until a stable release is published.
+
+## Domain value type
+
+`io.github.chriswhiteley.eventrouter.Domain` represents a validated, case-sensitive
+hierarchical name such as `commerce`, `commerce.uk` or `commerce.us.texas`.
+`contains` includes the same domain and its descendants. `isInSameBranch` also
+includes ancestors, matching generic router branch routing. Siblings do not
+match. Names consist of nonempty dot-separated letters, digits, underscores or
+hyphens. The top-level name is application-defined; `root` is not reserved.
+
+Existing message/configuration fields remain strings for compatibility.
+`RemoteHandler.domainsInSameBranch(String, String)` delegates to the legacy
+string helper on Domain, preserving null/blank and existing name behaviour.
+A blank event `domainInContext` still means no additional scope filter and is
+not represented by an empty Domain. Typed callers opt into constructor validation.
+
+## Sender domain in remote events
+
+GlobalEvent now exposes getFromDomain() alongside getFromServiceId(). Configured
+GlobalHandlers stamp both values for the current sending hop; source domain is
+not the destination's domain or the event's domainInContext. The envelope carries
+sender domain as the optional JSON property fdm, alongside the existing frm ID.
+Legacy envelopes decode with a null sender domain. Existing two-argument
+GlobalEvent.toGlobalEvent(event, serviceId) remains available; the new overload
+also takes the sending domain. Consumers that require scoped sender identity
+must explicitly reject missing domains rather than guess one. String domain
+values in other message/configuration contracts remain unchanged.
+
+HandledProducer now periodically republishes full handled-event registrations
+after successful sends too, approximately every 30 seconds using its existing
+retry scheduler. This reconstructs route knowledge for late-starting consumers;
+it does not add generic registration expiry or replica membership management.

@@ -24,6 +24,9 @@ public class HandledProducer {
     private final String serviceDomain;
 
     private volatile EventsHandledByService latestData;
+    private volatile long lastSuccessNanos;
+    private final java.util.function.LongSupplier nanoTime;
+    private static final long REFRESH_INTERVAL_NANOS = TimeUnit.SECONDS.toNanos(30);
 
     private final ScheduledExecutorService retryExecutor =
             Executors.newSingleThreadScheduledExecutor();
@@ -39,6 +42,12 @@ public class HandledProducer {
             String serviceId,
             String serviceDomain
     ) {
+        this(producer, eventHandlers, serviceId, serviceDomain, System::nanoTime);
+    }
+
+    HandledProducer(Producer<EventsHandledByService> producer, EventHandlers eventHandlers,
+                    String serviceId, String serviceDomain, java.util.function.LongSupplier nanoTime) {
+        this.nanoTime = Objects.requireNonNull(nanoTime);
         this.producer = Objects.requireNonNull(producer, "producer must not be null");
         this.eventHandlers = Objects.requireNonNull(eventHandlers, "eventHandlers must not be null");
         this.serviceId = Objects.requireNonNull(serviceId, "serviceId must not be null");
@@ -76,7 +85,7 @@ public class HandledProducer {
     }
 
     @EventHandler(name = "GlobalEventsHandledUpdated")
-    public void produceGlobalEventsHandledByThisService() {
+    public synchronized void produceGlobalEventsHandledByThisService() {
         latestData = createGlobalEventsHandled();
         attemptProduce();
     }
@@ -89,7 +98,7 @@ public class HandledProducer {
         );
     }
 
-    private void attemptProduce() {
+    private synchronized void attemptProduce() {
         if (latestData == null) {
             return;
         }
@@ -97,6 +106,7 @@ public class HandledProducer {
         try {
             producer.produce(latestData);
             log.info("Successfully produced global events handled by this service.");
+            lastSuccessNanos = nanoTime.getAsLong();
             latestData = null;
             currentRetryIntervalMs = INITIAL_RETRY_INTERVAL_MS;
         } catch (Exception e) {
@@ -106,19 +116,23 @@ public class HandledProducer {
 
     private void scheduleRetryTask() {
         retryExecutor.scheduleWithFixedDelay(
-                () -> {
-                    if (latestData != null) {
-                        log.info("Retrying to produce global events...");
-                        attemptProduceWithExponentialBackoff();
-                    }
-                },
+                this::refreshIfDue,
                 INITIAL_RETRY_INTERVAL_MS,
                 INITIAL_RETRY_INTERVAL_MS,
                 TimeUnit.MILLISECONDS
         );
     }
 
-    private void attemptProduceWithExponentialBackoff() {
+    synchronized void refreshIfDue() {
+        if (latestData == null && nanoTime.getAsLong() - lastSuccessNanos >= REFRESH_INTERVAL_NANOS) {
+            produceGlobalEventsHandledByThisService();
+        } else if (latestData != null) {
+            log.info("Retrying to produce global events...");
+            attemptProduceWithExponentialBackoff();
+        }
+    }
+
+    private synchronized void attemptProduceWithExponentialBackoff() {
         if (latestData == null) {
             return;
         }
@@ -126,6 +140,7 @@ public class HandledProducer {
         try {
             producer.produce(latestData);
             log.info("Successfully retried and produced global events.");
+            lastSuccessNanos = nanoTime.getAsLong();
             latestData = null;
             currentRetryIntervalMs = INITIAL_RETRY_INTERVAL_MS;
         } catch (Exception e) {

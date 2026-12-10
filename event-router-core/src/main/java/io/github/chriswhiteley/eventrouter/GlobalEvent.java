@@ -18,6 +18,10 @@ public class GlobalEvent<E> extends Event<E> {
     @Getter
     private final String fromServiceId;
 
+    /** Sender domain; null only for legacy envelopes that did not carry it. */
+    @Getter
+    private final String fromDomain;
+
     @Setter
     private String sourceJson;
     @Setter
@@ -55,6 +59,11 @@ public class GlobalEvent<E> extends Event<E> {
     }
 
     public static GlobalEvent toGlobalEvent(NamedEvent e, String fromServiceId) {
+        return toGlobalEvent(e, fromServiceId, null);
+    }
+
+    /** Creates a new sending hop with identity taken from router configuration. */
+    public static GlobalEvent toGlobalEvent(NamedEvent e, String fromServiceId, String fromDomain) {
         GlobalEventBuilder builder = GlobalEvent.globalBuilder();
         builder.name(e.getName());
 
@@ -71,12 +80,18 @@ public class GlobalEvent<E> extends Event<E> {
         }
 
         builder.fromServiceId(fromServiceId);
+        builder.fromDomain(fromDomain);
         return builder.build();
+    }
+
+    GlobalEvent(String name, E source, Set<String> destinationServices,
+                String fromServiceId, String sourceJson, Class<?> sourceClass) {
+        this(name, source, destinationServices, fromServiceId, null, sourceJson, sourceClass);
     }
 
     @Builder(builderMethodName = "globalBuilder")
     GlobalEvent(String name, E source, Set<String> destinationServices,
-                String fromServiceId, String sourceJson, Class<?> sourceClass) {
+                String fromServiceId, String fromDomain, String sourceJson, Class<?> sourceClass) {
 
         super(name, source, destinationServices, null);
 
@@ -84,6 +99,8 @@ public class GlobalEvent<E> extends Event<E> {
             throw new IllegalArgumentException("fromServiceId must not be blank");
         }
 
+        if (fromDomain != null) new Domain(fromDomain);
+        this.fromDomain = fromDomain;
         this.sourceJson = sourceJson;
         this.sourceClass = sourceClass;
         this.fromServiceId = fromServiceId;

@@ -20,6 +20,7 @@ import java.util.Set;
 public class GlobalHandler implements RemoteHandler {
 
     private final String fromServiceId;
+    private final String fromDomain;
     private final String toServiceId;
     private final String remoteServicesDomain;
 
@@ -29,7 +30,7 @@ public class GlobalHandler implements RemoteHandler {
     @Override
     public <E extends NamedEvent> void handle(E e) {
         try {
-            GlobalEvent globalEvent = GlobalEvent.toGlobalEvent(e, fromServiceId);
+            GlobalEvent globalEvent = GlobalEvent.toGlobalEvent(e, fromServiceId, fromDomain);
 
             if (globalEvent.getDestinationServices().isEmpty()
                     || globalEvent.getDestinationServices().contains(toServiceId)) {

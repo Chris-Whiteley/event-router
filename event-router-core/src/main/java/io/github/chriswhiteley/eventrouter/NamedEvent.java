@@ -104,7 +104,8 @@ public class NamedEvent {
             if (sourceJson == null && !objectNode.has("frm")) {
                 event = new NamedEvent(name);
             } else if (objectNode.has("frm")) {
-                event = GlobalEvent.globalBuilder().name(name).source(null).sourceJson(sourceJson).sourceClass(clazz).fromServiceId(objectNode.get("frm").asText()).build();
+                event = GlobalEvent.globalBuilder().name(name).source(null).sourceJson(sourceJson).sourceClass(clazz).fromServiceId(objectNode.get("frm").asText())
+                        .fromDomain(objectNode.hasNonNull("fdm") ? objectNode.get("fdm").asText() : null).build();
             } else {
                 source = getObjectMapper().readValue(sourceJson, clazz);
                 event = Event.builder().name(name).source(source).build();
@@ -136,6 +137,9 @@ public class NamedEvent {
         if (this instanceof GlobalEvent) {
             GlobalEvent thisGlobalEvent = (GlobalEvent) this;
             objectNode.put("frm", thisGlobalEvent.getFromServiceId());
+            if (thisGlobalEvent.getFromDomain() != null) {
+                objectNode.put("fdm", thisGlobalEvent.getFromDomain());
+            }
         }
 
         encoded = objectNode.toString();

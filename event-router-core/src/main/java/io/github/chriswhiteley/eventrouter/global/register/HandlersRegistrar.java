@@ -148,6 +148,7 @@ public class HandlersRegistrar {
                                 event,
                                 GlobalHandler.builder()
                                         .fromServiceId(serviceId)
+                                        .fromDomain(serviceDomainName)
                                         .toServiceId(service.serviceId())
                                         .remoteServicesDomain(service.serviceDomain())
                                         .publisher(globalEventPublisher)
@@ -175,6 +176,7 @@ public class HandlersRegistrar {
                             event,
                             GlobalHandler.builder()
                                     .fromServiceId(serviceId)
+                                    .fromDomain(serviceDomainName)
                                     .toServiceId(remoteServiceId)
                                     .remoteServicesDomain(remoteDomainName)
                                     .publisher(globalEventPublisher)
@@ -186,6 +188,7 @@ public class HandlersRegistrar {
                             event,
                             GlobalHandler.builder()
                                     .fromServiceId(serviceId)
+                                    .fromDomain(serviceDomainName)
                                     .toServiceId(remoteServiceId)
                                     .remoteServicesDomain(remoteDomainName)
                                     .build()
