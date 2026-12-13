@@ -302,3 +302,7 @@ HandledProducer now periodically republishes full handled-event registrations
 after successful sends too, approximately every 30 seconds using its existing
 retry scheduler. This reconstructs route knowledge for late-starting consumers;
 it does not add generic registration expiry or replica membership management.
+
+Saved registration routes are filtered with the same branch eligibility rule as
+live discovery. Restoring state cannot create a route to a sibling domain,
+including when an event explicitly names that sibling destination.

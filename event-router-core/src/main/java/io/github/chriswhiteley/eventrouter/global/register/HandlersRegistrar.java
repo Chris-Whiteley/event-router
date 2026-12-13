@@ -142,7 +142,9 @@ public class HandlersRegistrar {
     // ----------------------------
 
     private void registerHandlers(EventsHandledByRemoteServices current) {
-        current.forEach(service ->
+        current.handledEventsMap().values().stream()
+                .filter(service -> RemoteHandler.domainsInSameBranch(serviceDomainName, service.serviceDomain()))
+                .forEach(service ->
                 service.handledEvents().forEach(event ->
                         eventHandlers.add(
                                 event,
